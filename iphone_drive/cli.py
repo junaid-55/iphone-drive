@@ -139,6 +139,10 @@ def selftest(out: str | None) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # Windows consoles and pipes default to cp1252; the GUI reads the mount process as UTF-8.
+    for stream in (sys.stdout, sys.stderr):
+        if stream is not None and hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(prog="iPhoneDrive", description="Mount an iPhone as a read-only drive.")
     parser.add_argument("--version", action="version", version=__version__)
     sub = parser.add_subparsers(dest="cmd")
