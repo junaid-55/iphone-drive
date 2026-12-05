@@ -55,6 +55,19 @@ def _exit_when_gone(backend, mountpoint: str) -> None:
     os._exit(3)
 
 
+def _announce_when_visible(mountpoint: str, timeout: float = 20.0) -> None:
+    """FUSE's init runs before WinFsp attaches the drive letter; wait for the drive itself."""
+    root = mountpoint + "\\" if IS_WINDOWS else mountpoint
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if os.path.isdir(root) and (IS_WINDOWS or os.path.ismount(root)):
+            emit("READY", mountpoint)
+            return
+        time.sleep(0.1)
+    log.error("%s did not appear within %ss", root, timeout)
+    emit("ERROR", f"{mountpoint} did not appear")
+
+
 def mount(mountpoint: str, udid: str | None = None, folder: str | None = None) -> int:
     _setup_logging()
     try:
@@ -79,7 +92,7 @@ def mount(mountpoint: str, udid: str | None = None, folder: str | None = None) -
         volname = backend.name
 
     fs = ReadOnlyFS(backend)
-    fs.on_ready = lambda: emit("READY", mountpoint)
+    fs.on_ready = lambda: threading.Thread(target=_announce_when_visible, args=(mountpoint,), daemon=True).start()
     threading.Thread(target=_exit_when_gone, args=(backend, mountpoint), daemon=True).start()
 
     if IS_WINDOWS:

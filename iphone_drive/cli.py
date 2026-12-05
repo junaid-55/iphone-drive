@@ -120,7 +120,7 @@ def selftest(out: str | None) -> int:
             check("source untouched", hashlib.sha256(open(os.path.join(src, "DCIM", "100APPLE", "IMG_0001.MOV"), "rb").read()).digest()
                   == hashlib.sha256(blob).digest())
     except Exception as e:
-        check("unexpected error", False, repr(e))
+        check("unexpected error", False, f"{type(e).__name__}: {e}")
     finally:
         _stop(proc, mp)
     time.sleep(2)

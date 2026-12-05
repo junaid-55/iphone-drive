@@ -44,6 +44,10 @@ jobs:
           $p = Start-Process dist\iPhoneDrive.exe -ArgumentList 'selftest', '--out', 'selftest.txt' -Wait -PassThru
           Get-Content selftest.txt
           exit $p.ExitCode
+      - name: Show mount log
+        if: failure()
+        shell: pwsh
+        run: Get-Content "$env:LOCALAPPDATA\iPhoneDrive\mount.log" -ErrorAction SilentlyContinue
       - uses: actions/upload-artifact@v4
         with:
           name: iPhoneDrive
