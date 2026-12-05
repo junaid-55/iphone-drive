@@ -1,0 +1,2 @@
+pymobiledevice3==11.69.1
+fusepy==3.0.1
