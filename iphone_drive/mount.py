@@ -96,7 +96,10 @@ def mount(mountpoint: str, udid: str | None = None, folder: str | None = None) -
     threading.Thread(target=_exit_when_gone, args=(backend, mountpoint), daemon=True).start()
 
     if IS_WINDOWS:
-        opts = {"uid": -1, "gid": -1, "volname": volname[:32], "FileSystemName": "FUSE-iPhone"}
+        # No uid=-1: Windows gives a file's owner DELETE regardless of mode bits, and a
+        # refused delete then only surfaces at cleanup, where errors are swallowed. As
+        # "other", the user gets just the read-only bits and Explorer refuses up front.
+        opts = {"volname": volname[:32], "FileSystemName": "FUSE-iPhone"}
     else:
         opts = {"ro": True, "fsname": "iphone-drive", "subtype": "iphone"}
     log.info("mounting %s at %s", volname, mountpoint)

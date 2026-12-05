@@ -16,7 +16,7 @@ log = logging.getLogger(__name__)
 
 WRITE_FLAGS = os.O_WRONLY | os.O_RDWR | os.O_APPEND | os.O_CREAT | os.O_TRUNC
 MODES = {"dir": stat.S_IFDIR | 0o555, "file": stat.S_IFREG | 0o444, "link": stat.S_IFLNK | 0o777}
-# On Windows WinFsp maps ownership itself (uid=-1,gid=-1 mount options).
+# Linux only: on Windows the files deliberately stay owned by nobody (see mount.py).
 OWNER = {"st_uid": os.getuid(), "st_gid": os.getgid()} if hasattr(os, "getuid") else {}
 
 
